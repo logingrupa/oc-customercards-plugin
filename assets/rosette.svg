@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 252" fill="none" stroke="white" stroke-width=".85">
+  <defs>
+    <path id="line" d="M140 -30C205 105 283 -63 337 84"/>
+    <g id="pair">
+      <use href="#line"/>
+      <use href="#line" transform="rotate(1.5 245 22)"/>
+    </g>
+    <g id="four">
+      <use href="#pair"/>
+      <use href="#pair" transform="rotate(3 245 22)"/>
+    </g>
+    <g id="wave">
+      <use href="#four" transform="rotate(-10 245 22)"/>
+      <use href="#four" transform="rotate(-4 245 22)"/>
+      <use href="#four" transform="rotate(2 245 22)"/>
+      <use href="#four" transform="rotate(8 245 22)"/>
+    </g>
+    <g id="petals">
+      <ellipse rx="19" ry="9"/>
+      <ellipse rx="19" ry="9" transform="rotate(15)"/>
+      <ellipse rx="19" ry="9" transform="rotate(30)"/>
+    </g>
+  </defs>
+  <g opacity=".85">
+    <use href="#wave"/>
+    <use href="#wave" transform="translate(375 264) rotate(180)"/>
+  </g>
+  <g transform="translate(355 28) scale(.93)">
+    <circle r="21.5"/>
+    <use href="#petals"/>
+    <use href="#petals" transform="rotate(45)"/>
+    <use href="#petals" transform="rotate(90)"/>
+    <use href="#petals" transform="rotate(135)"/>
+    <path fill="white" stroke="none" d="M0 -8Q1 -1 8 0Q1 1 0 8Q-1 1 -8 0Q-1 -1 0 -8"/>
+  </g>
+</svg>
