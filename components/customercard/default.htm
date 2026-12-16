@@ -1,0 +1,44 @@
+{% set card = __SELF__ %}
+{% set labels = card.labels %}
+{% if card.barcode %}
+<article class="cc-pass">
+    <button class="cc-pass__flip" type="button" aria-pressed="false" aria-label="{{ labels.flip|e }}">
+        <span class="cc-pass__body">
+            <span class="cc-pass__edge"></span>
+            <span class="cc-pass__front">
+                <span class="cc-pass__foil"></span>
+                <span class="cc-pass__top">
+                    {% if card.properties.cardLogo|default(null) %}
+                        <img width="142" height="80" draggable="false" src="{{ card.properties.cardLogo|e }}" alt="{{ card.brand|e }}">
+                    {% else %}
+                        <span class="cc-pass__brand">{{ card.brand|e }}</span>
+                    {% endif %}
+                    <span class="cc-pass__title">{{ labels.title|e }}</span>
+                </span>
+                <bdi class="cc-pass__digits">{{ card.number|e }}</bdi>
+            </span>
+            <span class="cc-pass__back">
+                <span class="cc-pass__title">{{ labels.title|e }}</span>
+                <span class="cc-pass__scan">
+                    <svg data-code viewBox="0 0 {{ card.barcode.width }} 32" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="{{ card.barcode.path }}" fill="#000"/>
+                    </svg>
+                    <bdi>{{ card.number|e }}</bdi>
+                </span>
+                <span>{{ labels.scan|e }}</span>
+            </span>
+        </span>
+        <span class="cc-pass__action">
+            <span>{{ labels.show|e }}</span><span>{{ labels.flip|e }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M19 5v5h-5M5 19v-5h5M4 10a8 8 0 0 1 15-1M20 14a8 8 0 0 1-15 1"/>
+            </svg>
+        </span>
+    </button>
+    <span class="cc-pass__reader">{{ labels.title|e }} {{ card.number|e }}</span>
+    {% if card.apple %}<a href="{{ card.apple|e }}" rel="noreferrer">{{ labels.apple|e }}</a>{% endif %}
+    {% if card.google %}<a href="{{ card.google|e }}" rel="noreferrer">{{ labels.google|e }}</a>{% endif %}
+</article>
+{% else %}
+<p>{{ labels.missing|e }}</p>
+{% endif %}

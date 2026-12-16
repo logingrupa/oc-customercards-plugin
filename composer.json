@@ -1,0 +1,25 @@
+{
+  "name": "logingrupa/oc-customercards-plugin",
+  "type": "october-plugin",
+  "license": "MIT",
+  "description": "Customer cards for October CMS with Shopaholic, Code 128, Apple Wallet, Google Wallet and optional 1C lookup.",
+  "require": {
+    "php": "^8.3",
+    "october/system": "^4.0",
+    "ext-openssl": "*",
+    "ext-zip": "*",
+    "firebase/php-jwt": "^7.0"
+  },
+  "suggest": {
+    "lovata/shopaholic-plugin": "Shopaholic store integration",
+    "lovata/toolbox-plugin": "Resolves the current Shopaholic user provider",
+    "rainlab/user-plugin": "RainLab User v3 customer accounts",
+    "lovata/buddies-plugin": "Buddies customer accounts"
+  },
+  "require-dev": {
+    "larastan/larastan": "^3",
+    "phpstan/phpstan": "^2.1",
+    "laravel/pint": "^1.26",
+    "pestphp/pest": "^4.1"
+  }
+}

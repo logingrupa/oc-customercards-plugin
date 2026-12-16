@@ -1,0 +1,12 @@
+/.phpstan-cache/
+/.phpunit.cache/
+/.phpunit.result.cache
+/vendor/
+.env*
+*.pem
+*.p12
+*.key
+*.pkpass
+*.pfx
+*.log
+/credentials*.json

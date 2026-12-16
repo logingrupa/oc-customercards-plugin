@@ -1,0 +1,22 @@
+includes:
+    - ../../../vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 10
+    configDirectories:
+        - %currentWorkingDirectory%/plugins/logingrupa/customercards/config
+    phpVersion: 80300
+    paths:
+        - Plugin.php
+        - routes.php
+        - classes
+        - components
+        - console
+        - updates
+        - config
+    scanDirectories:
+        - ../../../modules
+        - ../../../plugins/lovata
+        - ../../../plugins/rainlab
+    tmpDir: .phpstan-cache
+    checkUninitializedProperties: true
