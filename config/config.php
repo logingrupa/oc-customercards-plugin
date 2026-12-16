@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'mode' => 'linked',
+    'prefix' => '',
     'lookup_url' => env('CUSTOMER_CARDS_LOOKUP_URL'),
     'token_file' => env('CUSTOMER_CARDS_TOKEN_FILE'),
     'brand' => env('CUSTOMER_CARDS_BRAND', 'Member'),

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Logingrupa\CustomerCards\Classes\CardStore;
 use Logingrupa\CustomerCards\Classes\Customer;
 use Logingrupa\CustomerCards\Classes\CustomerProvider;
+use Logingrupa\CustomerCards\Classes\OneCClient;
 use Logingrupa\CustomerCards\Classes\PrivateResponse;
 use Logingrupa\CustomerCards\Components\CustomerCard;
 use Symfony\Component\HttpFoundation\Response;
@@ -48,6 +49,7 @@ final class CardTest extends \PluginTestCase
     {
         parent::setUp();
         $this->loadPlugin('Logingrupa.CustomerCards');
+        config(['logingrupa.customercards::mode' => 'linked']);
         (require __DIR__.'/../updates/create_cards_table.php')->up();
         $this->customer = new Customer('store', 12, 'Test', 'Customer', 'test@example.invalid', '+123456789');
         $this->provider = new class($this->customer) implements CustomerProvider
@@ -73,6 +75,82 @@ final class CardTest extends \PluginTestCase
         (require __DIR__.'/../updates/create_cards_table.php')->down();
         DB::disconnect();
         parent::tearDown();
+    }
+
+    public function test_standalone_configuration_defaults_to_linked_cards(): void
+    {
+        $config = require __DIR__.'/../config/config.php';
+        self::assertSame('linked', $config['mode']);
+    }
+
+    public function test_account_numbers_are_stable_and_distinct_without_storage_or_lookup(): void
+    {
+        config(['logingrupa.customercards::mode' => 'account']);
+        Http::fake();
+        $store = new CardStore;
+        DB::enableQueryLog();
+        try {
+            foreach ([
+                ['3', 'rainlab.user', 1, '310047938706'],
+                ['3', 'rainlab.user', 12, '310218283199'],
+                ['3', 'rainlab.user', 13, '310233769062'],
+                ['3', 'lovata.buddies', 12, '320218283199'],
+                ['4', 'rainlab.user', 12, '410218283199'],
+                ['4', 'rainlab.user', 9999999999, '410016966980'],
+            ] as [$prefix, $provider, $id, $expected]) {
+                config(['logingrupa.customercards::prefix' => $prefix]);
+                $this->provider->customer = new Customer($provider, $id, '', '', '', '');
+                $card = $store->current($this->provider);
+                self::assertSame($expected, $card?->number);
+                self::assertEquals($card, $store->current($this->provider));
+                $serials[] = $card->serial;
+            }
+            self::assertCount(6, array_unique($serials));
+            self::assertSame([], DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+        }
+        $this->provider->customer = null;
+        self::assertNull($store->current($this->provider));
+        Http::assertNothingSent();
+    }
+
+    public function test_unsupported_accounts_and_settings_hide_cards_and_deny_wallet_access(): void
+    {
+        foreach ([
+            ['account', '3', 'other', 12],
+            ['account', '3', 'rainlab.user', 0],
+            ['account', '3', 'rainlab.user', 10000000000],
+            ['account', '34', 'rainlab.user', 12],
+            ['account', 'x', 'rainlab.user', 12],
+            ['disabled', '3', 'rainlab.user', 12],
+            ['unknown', '3', 'rainlab.user', 12],
+        ] as [$mode, $prefix, $provider, $id]) {
+            config(['logingrupa.customercards::mode' => $mode, 'logingrupa.customercards::prefix' => $prefix]);
+            $this->provider->customer = new Customer($provider, $id, '', '', '', '');
+            $component = new CustomerCard;
+            $component->onRun();
+            self::assertNull($component->barcode);
+            self::assertNotEmpty($component->labels['missing']);
+            self::assertSame($component->labels['verification'], $component->labels['missing']);
+            foreach (['apple', 'google'] as $wallet) {
+                $this->get('/customer-cards/'.$wallet)->assertForbidden();
+            }
+        }
+    }
+
+    public function test_account_mode_disables_linking_and_lookup(): void
+    {
+        config(['logingrupa.customercards::mode' => 'account', 'logingrupa.customercards::prefix' => '3']);
+        Http::fake();
+        foreach ([false, true] as $apply) {
+            $this->artisan('cards:link', ['user' => '12', '--apply' => $apply])
+                ->expectsOutput('Card linking is disabled.')->assertFailed();
+        }
+        self::assertNull((new OneCClient)->lookup($this->customer));
+        Http::assertNothingSent();
+        $this->expectException(\LogicException::class);
+        (new CardStore)->link($this->customer, '000123456');
     }
 
     public function test_card_is_unique_and_scoped_to_the_current_provider_and_user(): void

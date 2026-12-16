@@ -8,7 +8,8 @@
     "october/system": "^4.0",
     "ext-openssl": "*",
     "ext-zip": "*",
-    "firebase/php-jwt": "^7.0"
+    "firebase/php-jwt": "^7.0",
+    "ramsey/uuid": "^4.0"
   },
   "suggest": {
     "lovata/shopaholic-plugin": "Shopaholic store integration",

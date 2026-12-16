@@ -6,6 +6,11 @@ namespace Logingrupa\CustomerCards\Classes;
 
 final class Settings
 {
+    public static function usesLinkedCards(): bool
+    {
+        return self::get('mode') === 'linked';
+    }
+
     public static function get(string $name): string
     {
         $value = config('logingrupa.customercards::'.$name);

@@ -9,6 +9,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Logingrupa\CustomerCards\Classes\CardStore;
 use Logingrupa\CustomerCards\Classes\CustomerProvider;
 use Logingrupa\CustomerCards\Classes\OneCClient;
+use Logingrupa\CustomerCards\Classes\Settings;
 use Throwable;
 
 final class LinkCard extends Command
@@ -21,6 +22,11 @@ final class LinkCard extends Command
 Add [customerCard] to a CMS account page and render {% component 'customerCard' %}.
 For RainLab User v3 include its session component and supply a phone attribute.
 Bind CustomerProvider in the container to replace the Shopaholic adapter.
+
+Linked mode uses stored cards. To generate identifiers for verified accounts,
+set logingrupa.customercards::mode to account and ::prefix to one digit.
+Keep the prefix stable and unique per shop. These numbers identify accounts
+and cannot prove ownership. Account mode disables linking and 1C lookup.
 
 Set CUSTOMER_CARDS_LOOKUP_URL to the complete HTTPS lookup endpoint.
 CUSTOMER_CARDS_TOKEN_FILE points to a private file outside the application
@@ -38,6 +44,11 @@ HELP;
 
     public function handle(CustomerProvider $customers, OneCClient $client, CardStore $store): int
     {
+        if (! Settings::usesLinkedCards()) {
+            $this->error('Card linking is disabled.');
+
+            return self::FAILURE;
+        }
         $id = filter_var($this->argument('user'), FILTER_VALIDATE_INT);
         if (! $id || $id < 1) {
             return self::INVALID;

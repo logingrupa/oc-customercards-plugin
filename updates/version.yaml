@@ -1,3 +1,5 @@
 1.0.0:
     - Customer cards
     - create_cards_table.php
+1.0.1:
+    - 'Generate stable card numbers from verified account IDs when account mode is enabled.'

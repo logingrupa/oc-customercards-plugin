@@ -46,6 +46,10 @@ final class CustomerCard extends ComponentBase
         $this->labels = is_array($labels) ? $labels : [];
         $card = app(CardStore::class)->current(app(CustomerProvider::class));
         if (! $card) {
+            if (! Settings::usesLinkedCards()) {
+                $this->labels['missing'] = $this->labels['verification'] ?? '';
+            }
+
             return;
         }
         $this->number = $card->number;

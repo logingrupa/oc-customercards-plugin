@@ -11,6 +11,9 @@ final class OneCClient
 {
     public function lookup(Customer $customer): ?string
     {
+        if (! Settings::usesLinkedCards()) {
+            return null;
+        }
         $url = Settings::get('lookup_url');
         $token = trim(Settings::read('token_file'));
         if (! filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_USER) !== null || ! preg_match('/^[a-zA-Z0-9_-]{43,128}$/D', $token)) {
